@@ -1,7 +1,7 @@
 # Yoink setup + deploy for Windows PowerShell 5.1+.
-#   .\scripts\setup.ps1 -Mode Provision   Cloudflare D1/Queue/Pages + first Worker deploy (creates the workers.dev URL)
+#   .\scripts\setup.ps1 -Mode Provision   Cloudflare D1/Queue + first Worker deploy (creates the workers.dev URL)
 #   .\scripts\setup.ps1 -Mode Secrets     Prompts for secrets (hidden input) and pushes them to Cloudflare + GitHub Actions
-#   .\scripts\setup.ps1 -Mode Deploy      Deploys Worker + Pages, prints the Interactions Endpoint URL and invite link
+#   .\scripts\setup.ps1 -Mode Deploy      Deploys the Worker (API + web/ site), prints the Interactions Endpoint URL and invite link
 #   .\scripts\setup.ps1 -Mode All
 # Prereqs: Node 24+, `npx wrangler login`, `gh auth login`.
 [CmdletBinding()]
@@ -16,7 +16,6 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 $Repo = 'TylerBits/yoink'
 $Db = 'yoink-db'
 $Queue = 'yoink-alerts'
-$Pages = 'yoink'
 $Permissions = '309237730304'
 $UuidPattern = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
@@ -52,16 +51,18 @@ function Read-Secret([string]$Name, [switch]$Optional) {
   # Non-secret values (Application ID, Public Key) may be pre-set as env vars to skip the prompt.
   $preset = [Environment]::GetEnvironmentVariable("YOINK_$Name")
   if ($preset) { Write-Host "$Name (preset)"; return $preset.Trim() }
-  $secure = Read-Host -AsSecureString "$Name$(if ($Optional) { ' (optional, Enter to skip)' })"
-  $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-  try { $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
-  $plain = $plain.Trim()
-  if (-not $plain -and -not $Optional) { throw "$Name is required." }
-  return $plain
+  while ($true) {
+    $secure = Read-Host -AsSecureString "$Name$(if ($Optional) { ' (optional, Enter to skip)' })"
+    $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+    try { $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+    $plain = $plain.Trim()
+    if ($plain -or $Optional) { return $plain }
+    Write-Host "  $Name is required. Paste it and press Enter." -ForegroundColor Yellow
+  }
 }
 
 function Deploy-Worker {
-  $r = Invoke-Native { npx wrangler deploy }
+  $r = Invoke-Native { npm run deploy }
   Write-Host $r.Text
   if (-not $r.Ok) { throw 'wrangler deploy failed.' }
   if ($r.Text -match '(https://yoink\.[\w-]+\.workers\.dev)') {
@@ -103,10 +104,6 @@ function Invoke-Provision {
   if (-not $r.Ok -and $r.Text -notmatch 'already (exists|taken)') { Write-Host $r.Text; throw 'Queue create failed.' }
   Write-Host 'ok'
 
-  Write-Step "Pages project $Pages"
-  $r = Invoke-Native { npx wrangler pages project create $Pages --production-branch main }
-  if (-not $r.Ok -and $r.Text -notmatch 'already exists') { Write-Host $r.Text; throw 'Pages project create failed.' }
-  Write-Host 'ok'
 
   # Non-secret vars live in wrangler.toml [vars]; the first deploy creates the Worker so secrets can attach to it.
   Write-Step 'First Worker deploy (creates the workers.dev URL)'
@@ -175,18 +172,14 @@ function Invoke-Deploy {
   Write-Step 'Worker'
   $url = Deploy-Worker
 
-  Write-Step 'Pages (web/)'
-  $r = Invoke-Native { npm run deploy:web }
-  Write-Host $r.Text
-  if (-not $r.Ok) { throw 'Pages deploy failed.' }
-  $pagesUrl = if ($r.Text -match '(https://[\w.-]+\.pages\.dev)') { $Matches[1] } else { "https://$Pages.pages.dev" }
+  $pagesUrl = $url # web/ is served by the Worker as static assets
 
   # Slash commands (Guild 0 + User 1 install types) are registered by the Worker itself with its own bot token:
   # on Discord's endpoint PING and every cron, only when worker/commands.ts changed. No token needed here.
   $appId = Get-AppId
   Write-Host "`n== Done" -ForegroundColor Green
   Write-Host "Interactions Endpoint URL: $url/interactions"
-  Write-Host "Pages:                     $pagesUrl"
+  Write-Host "Website:                   $pagesUrl"
   if ($appId) {
     Write-Host "Server invite:             https://discord.com/oauth2/authorize?client_id=$appId&permissions=$Permissions&integration_type=0&scope=bot+applications.commands"
     Write-Host "User install:              https://discord.com/oauth2/authorize?client_id=$appId&integration_type=1&scope=applications.commands"

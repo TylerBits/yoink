@@ -58,7 +58,6 @@ npx wrangler queues create yoink-alerts
 npx wrangler deploy
 gh secret set WORKER_URL; gh secret set WORKER_SYNC_SECRET; gh secret set STEAM_API_KEY; gh secret set ITAD_API_KEY; gh secret set DROPSALERTS_API_KEY
 $env:DISCORD_APPLICATION_ID='...'; $env:DISCORD_BOT_TOKEN='...'; node scripts/register-commands.ts   # add --guild <id> for instant testing
-npm run deploy:web
 ```
 
 | Secret | Where | Notes |

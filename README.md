@@ -27,7 +27,7 @@ Runs at **$0/month**: Cloudflare Workers Free (HTTP interactions, D1, Queues, on
 worker/      Cloudflare Worker: interactions, /sync API, queue consumer, cron
 jobs/        GitHub Actions pollers: deals (ITAD), drops (dropsalerts), freebies (GamerPower), patches (Steam)
 shared/      Types, Components V2 builders + validator, cards, adapters, formatters, emojis, hashing
-web/         Cloudflare Pages site: landing, live card preview, telemetry strip, legal pages
+web/         Worker static assets (web/): landing, live card preview, telemetry strip, legal pages
 migrations/  D1 schema
 scripts/     setup.ps1, register-commands.ts, build-web.ts
 tests/       node --test

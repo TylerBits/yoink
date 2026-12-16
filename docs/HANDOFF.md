@@ -12,7 +12,7 @@ Yoink is a standalone TypeScript Discord app: Cloudflare Workers Free (HTTP inte
 | Cron `*/30` | `worker/index.ts` | dispatches `poll.yml` (deals+drops every run, freebies+patches at :00), reminders, command sync |
 | Polling | `jobs/` on GitHub Actions | ITAD deals, dropsalerts Twitch drops, GamerPower freebies, Steam patch notes |
 | Storage | D1 `yoink-db` | schema in `migrations/` |
-| Web | Pages project `yoink` from `web/` | live card preview + telemetry strip + legal pages |
+| Web | Worker static assets from `web/` | live card preview + telemetry strip + legal pages |
 
 Slash commands are registered by the Worker itself (on Discord's endpoint PING and on cron, only when `worker/commands.ts` changes). `scripts/register-commands.ts` is a manual fallback.
 

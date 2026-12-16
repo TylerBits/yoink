@@ -4,4 +4,4 @@
 
 - Commands: /deal, /drops, /patch (usable in any DM or server via User Install), /link-steam, /unlink-steam, /track, /untrack, /setup
 - Privacy: no message reading, no privileged intents, no unsolicited DMs; /unlink-steam hard-deletes user data
-- Pages: [Privacy](https://yoink.pages.dev/privacy), [Terms](https://yoink.pages.dev/terms), [Affiliate disclosure](https://yoink.pages.dev/affiliate-disclosure)
+- Pages: [Privacy](https://yoink.tke-dickson.workers.dev/privacy), [Terms](https://yoink.tke-dickson.workers.dev/terms), [Affiliate disclosure](https://yoink.tke-dickson.workers.dev/affiliate-disclosure)

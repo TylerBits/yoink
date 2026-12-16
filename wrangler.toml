@@ -2,6 +2,13 @@ name = "yoink"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 
+# The web companion (web/) is served as static assets by this same Worker: free, unmetered.
+# Paths with no matching file (/interactions, /sync/*, /public/*) fall through to the Worker code.
+[assets]
+directory = "web"
+html_handling = "drop-trailing-slash"
+not_found_handling = "none"
+
 # One cron: dispatches the GitHub Actions poll (deals+drops every 30 min, freebies+patches hourly),
 # queues due reminders, and keeps slash commands in sync.
 [triggers]
