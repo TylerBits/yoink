@@ -29,6 +29,17 @@ Then in the Discord Developer Portal set the Interactions Endpoint URL to `https
 
 Game hub: create a guild per `docs/ARCHITECTURE.md` → *Hub guild requirements* (**Community on**, named `Yoink` with Yoink's icon, game channels private, Yoink role with Manage Channels + View Channels + Send Messages + Embed Links), put its ID in `HUB_GUILD_IDS` in `wrangler.toml`, then `npx wrangler d1 migrations apply yoink-db --remote` and `npm run deploy`. New slash commands register themselves: the Worker PUTs `worker/commands.ts` when its hash changes, on the next cron (≤30 min) or when the endpoint URL is saved in the Developer Portal. Immediate: `$env:DISCORD_APPLICATION_ID='…'; $env:DISCORD_BOT_TOKEN='…'; node scripts/register-commands.ts`.
 
+## Next up: Steam-linked personal tracking (approved plan, not started)
+
+Plan: `docs/PLAN-steam-prefs.md`. Ship in order, one commit + deploy per step:
+- **0. `app_stats` cache.** This fixes an existing D1 read ceiling: `/sync/tracked` scans the whole `user_tracked_games` table 48 times a day.
+- **A.** `0005_prefs.sql`, daily wishlist / weekly library re-sync (`jobs/library.ts`), mute-aware routing, owned-games cap.
+- **B.** `/mygames` and non-Steam drop picks.
+- **C.** Deal triggers (`low` | `cut:N` | `price:N`).
+- **D.** Web dashboard (Discord OAuth `identify`, HMAC session cookie). The user sets `DISCORD_CLIENT_SECRET` and `SESSION_SECRET` themselves.
+
+Hard rule: everything stays on free tiers and free API keys until subscriptions pay. Each step must respect the guardrail table in the plan.
+
 ## Live status (verified 2026-12-17)
 
 - `0004_hub.sql` is applied on remote D1. `/follow` and `/unfollow` are live: the Worker registers commands on cron when `worker/commands.ts` changes. Saving an unchanged Interactions Endpoint URL in the Developer Portal did **not** trigger a re-sync, so wait for the next `*/30` cron or run `scripts/register-commands.ts`.
