@@ -7,7 +7,7 @@ A Discord app that posts **Components V2** cards when:
 - a game goes **100% off, free to keep** (Epic, Steam, GOG),
 - the developer posts **official Steam patch notes**.
 
-Runs at **$0/month**: Cloudflare Workers Free (HTTP interactions, D1, R2, Queues, one cron) + GitHub Actions on a public repo.
+Runs at **$0/month**: Cloudflare Workers Free (HTTP interactions, D1, Queues, one cron) + GitHub Actions on a public repo.
 
 ## Commands
 
@@ -40,7 +40,7 @@ npm ci
 npm run check      # typecheck worker + node code
 npm test           # unit tests
 npm run build:web  # regenerate web/samples.json from the real card builders (validated)
-npm run dev        # wrangler dev (local D1/R2/Queue); put secrets in .dev.vars
+npm run dev        # wrangler dev (local D1/Queue); put secrets in .dev.vars
 node jobs/run.ts drops --dry-run   # needs WORKER_URL + WORKER_SYNC_SECRET for /sync/tracked
 ```
 

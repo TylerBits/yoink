@@ -2,7 +2,6 @@ import type { QueueMsg } from '../shared/types.ts';
 
 export interface Env {
   DB: D1Database;
-  SNAPSHOTS: R2Bucket;
   ALERTS: Queue<QueueMsg>;
   DISCORD_APPLICATION_ID: string;
   DISCORD_PUBLIC_KEY: string;

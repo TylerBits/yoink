@@ -22,8 +22,8 @@ export default {
 
     // Public, cached telemetry for the web companion's live strip.
     if (req.method === 'GET' && pathname === '/public/telemetry.json') {
-      const obj = await env.SNAPSHOTS.get('telemetry.json');
-      return new Response(obj?.body ?? '{}', {
+      const row = await env.DB.prepare(`SELECT body FROM snapshots WHERE name = 'telemetry.json'`).first<{ body: string }>();
+      return new Response(row?.body ?? '{}', {
         headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=300' },
       });
     }

@@ -4,13 +4,13 @@
 flowchart LR
   CF["Worker cron */30"] -- workflow_dispatch --> GHA["GitHub Actions: jobs/run.ts"]
   GHA -- "GET /sync/tracked" --> W["Worker"]
-  GHA -- "PUT /sync/snapshot/*.json" --> R2[(R2 snapshots)]
+  GHA -- "PUT /sync/snapshot/*.json" --> D1[(D1 snapshots)]
   GHA -- "POST /sync/alerts" --> W
   W -- hash-diff + route --> D1[(D1)]
   W -- sendBatch --> Q[[Queue yoink-alerts]]
   Q -- "10 per batch" --> Discord
   Discord -- "HTTP interactions" --> W
-  W -- "/deal /drops read" --> R2
+  W -- "/deal /drops read" --> D1
   Pages["Pages: web/"] -- "/public/telemetry.json" --> W
 ```
 
@@ -19,7 +19,7 @@ flowchart LR
 1. **Cron** (`worker/sync.ts` `dispatchPoll`) calls GitHub's `workflow_dispatch` for `poll.yml` every 30 min (freebies + patches hourly) with `GITHUB_DISPATCH_TOKEN`. GitHub's own `schedule:` is not used (hours of delay, 60-day pause). The same cron queues due **Remind Me** pings and prunes 90-day-old hashes.
 2. **Poll** (`jobs/`) asks the Worker which apps are tracked (deduplicated by `app_id`) and which regions servers use, then:
    - `deals.ts`: ITAD `lookup` + `prices/v3` per region, official stores only, badge `NEW HISTORICAL LOW` / `MATCHES HISTORICAL LOW` / `NEAR LOW` (≤10% above low, same currency only).
-   - `drops.ts`: dropsalerts.com campaigns matched to owned games by normalized name (`ALIASES` for spelling differences). Upstream failure keeps the previous R2 snapshot.
+   - `drops.ts`: dropsalerts.com campaigns matched to owned games by normalized name (`ALIASES` for spelling differences). Upstream failure keeps the previous snapshot.
    - `freebies.ts`: GamerPower; keep-forever alerts, free weekends in the snapshot only.
    - `patches.ts`: `GetNewsForApp` with `feeds=steam_community_announcements&tags=patchnotes`, re-filtered client side, only notes from the last 48 h.
 3. **Fan-out** (`POST /sync/alerts`, ≤50 per call): one batched read of `alert_state_hashes`, unchanged alerts dropped, then one batch that writes changed hashes and runs each alert's routing query. Routing: freebies → every `freebies` subscription; deals/drops/patches → guilds where a user tracking the app has used Yoink (`user_guilds`), deals also matching the guild region. Each target becomes one Queue message.
@@ -37,7 +37,7 @@ flowchart LR
 | 50 subrequests / invocation | Queue batches of 10 (≤20 Discord calls); `/link-steam` uses ≤5 |
 | D1 50 queries / invocation | `env.DB.batch` |
 | D1 writes | Hash-diff: unchanged alerts write nothing |
-| KV 1k writes/day | KV not used; snapshots go to R2 |
+| KV 1k writes/day | KV not used; snapshots go to D1 (no R2: it has no hard spending cap) |
 | Queues 10k ops/day | ~3 ops per post ≈ 3k posts/day |
 
 ## Data
@@ -53,7 +53,6 @@ npm ci
 npx wrangler login
 npx wrangler d1 create yoink-db            # paste database_id into wrangler.toml
 npx wrangler d1 migrations apply yoink-db --remote
-npx wrangler r2 bucket create yoink-snapshots
 npx wrangler queues create yoink-alerts
 'DISCORD_BOT_TOKEN','DISCORD_PUBLIC_KEY','DISCORD_APPLICATION_ID','STEAM_API_KEY','ITAD_API_KEY','GITHUB_DISPATCH_TOKEN','WORKER_SYNC_SECRET' | % { npx wrangler secret put $_ }
 npx wrangler deploy

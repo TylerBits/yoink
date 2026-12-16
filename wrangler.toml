@@ -13,10 +13,6 @@ database_name = "yoink-db"
 database_id = "e0cd8e87-8c4a-4b2b-aebd-5a61c7ba72ad" # scripts/setup.ps1 fills this in
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "SNAPSHOTS"
-bucket_name = "yoink-snapshots"
-
 [[queues.producers]]
 binding = "ALERTS"
 queue = "yoink-alerts"

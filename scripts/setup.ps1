@@ -1,5 +1,5 @@
 # Yoink setup + deploy for Windows PowerShell 5.1+.
-#   .\scripts\setup.ps1 -Mode Provision   Cloudflare D1/R2/Queue/Pages + first Worker deploy (creates the workers.dev URL)
+#   .\scripts\setup.ps1 -Mode Provision   Cloudflare D1/Queue/Pages + first Worker deploy (creates the workers.dev URL)
 #   .\scripts\setup.ps1 -Mode Secrets     Prompts for secrets (hidden input) and pushes them to Cloudflare + GitHub Actions
 #   .\scripts\setup.ps1 -Mode Deploy      Deploys Worker + Pages, prints the Interactions Endpoint URL and invite link
 #   .\scripts\setup.ps1 -Mode All
@@ -15,7 +15,6 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 
 $Repo = 'TylerBits/yoink'
 $Db = 'yoink-db'
-$Bucket = 'yoink-snapshots'
 $Queue = 'yoink-alerts'
 $Pages = 'yoink'
 $Permissions = '309237730304'
@@ -50,6 +49,9 @@ function Get-AppId {
 }
 
 function Read-Secret([string]$Name, [switch]$Optional) {
+  # Non-secret values (Application ID, Public Key) may be pre-set as env vars to skip the prompt.
+  $preset = [Environment]::GetEnvironmentVariable("YOINK_$Name")
+  if ($preset) { Write-Host "$Name (preset)"; return $preset.Trim() }
   $secure = Read-Host -AsSecureString "$Name$(if ($Optional) { ' (optional, Enter to skip)' })"
   $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
   try { $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
@@ -95,11 +97,6 @@ function Invoke-Provision {
   } else { Write-Host 'wrangler.toml already has a database_id.' }
   $r = Invoke-Native { npx wrangler d1 migrations apply $Db --remote }
   Write-Host $r.Text; if (-not $r.Ok) { throw 'D1 migrations failed.' }
-
-  Write-Step "R2 $Bucket"
-  $r = Invoke-Native { npx wrangler r2 bucket create $Bucket }
-  if (-not $r.Ok -and $r.Text -notmatch 'already exists') { Write-Host $r.Text; throw 'R2 bucket create failed.' }
-  Write-Host 'ok'
 
   Write-Step "Queue $Queue"
   $r = Invoke-Native { npx wrangler queues create $Queue }

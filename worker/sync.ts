@@ -1,4 +1,4 @@
-// GitHub Actions ⇄ Worker: tracked-app export, R2 snapshot upload, alert hash-diff + fan-out.
+// GitHub Actions ⇄ Worker: tracked-app export, D1 snapshot upload, alert hash-diff + fan-out.
 // Queue consumer and cron live here too: everything that posts to Discord outside an interaction.
 import { message, text } from '../shared/components.ts';
 import { hashOf } from '../shared/hash.ts';
@@ -46,7 +46,12 @@ export async function handleSync(req: Request, env: Env, path: string): Promise<
 
   const snapshot = path.match(/^\/sync\/snapshot\/([\w.]+)$/)?.[1];
   if (req.method === 'PUT' && snapshot && SNAPSHOTS.has(snapshot)) {
-    await env.SNAPSHOTS.put(snapshot, req.body, { httpMetadata: { contentType: 'application/json' } });
+    const body = await req.text();
+    if (body.length > 1_900_000) return new Response('Snapshot too large for one D1 row (2 MB)', { status: 413 });
+    await env.DB.prepare(
+      `INSERT INTO snapshots (name, body, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT (name) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at`,
+    ).bind(snapshot, body, Math.floor(Date.now() / 1000)).run();
     return Response.json({ ok: true });
   }
 

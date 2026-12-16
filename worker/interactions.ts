@@ -68,8 +68,8 @@ function touchUser(env: Env, i: Interaction): D1PreparedStatement[] {
 }
 
 async function readSnapshot<T>(env: Env, name: string): Promise<Snapshot<T> | null> {
-  const obj = await env.SNAPSHOTS.get(name);
-  return obj ? obj.json<Snapshot<T>>() : null;
+  const row = await env.DB.prepare(`SELECT body FROM snapshots WHERE name = ?`).bind(name).first<{ body: string }>();
+  return row ? (JSON.parse(row.body) as Snapshot<T>) : null;
 }
 
 /** Defer now, finish within the 15-minute token window. Errors become a friendly card. */

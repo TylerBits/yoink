@@ -1,6 +1,6 @@
 # Handoff — Yoink
 
-Yoink is a standalone TypeScript Discord app: Cloudflare Workers Free (HTTP interactions, D1, R2, Queues, one cron) plus GitHub Actions for polling. Repo `TylerBits/yoink`. It shares no code, IDs or infrastructure with any other bot.
+Yoink is a standalone TypeScript Discord app: Cloudflare Workers Free (HTTP interactions, D1, Queues, one cron) plus GitHub Actions for polling. Repo `TylerBits/yoink`. It shares no code, IDs or infrastructure with any other bot.
 
 ## How it runs
 
@@ -11,7 +11,7 @@ Yoink is a standalone TypeScript Discord app: Cloudflare Workers Free (HTTP inte
 | Fan-out + large-library writes | Queue `yoink-alerts` → `deliver()` | 10 msgs/batch; prunes channels on 403/404 |
 | Cron `*/30` | `worker/index.ts` | dispatches `poll.yml` (deals+drops every run, freebies+patches at :00), reminders, command sync |
 | Polling | `jobs/` on GitHub Actions | ITAD deals, dropsalerts Twitch drops, GamerPower freebies, Steam patch notes |
-| Storage | D1 `yoink-db`, R2 `yoink-snapshots` | schema in `migrations/` |
+| Storage | D1 `yoink-db` | schema in `migrations/` |
 | Web | Pages project `yoink` from `web/` | live card preview + telemetry strip + legal pages |
 
 Slash commands are registered by the Worker itself (on Discord's endpoint PING and on cron, only when `worker/commands.ts` changes). `scripts/register-commands.ts` is a manual fallback.
@@ -19,7 +19,7 @@ Slash commands are registered by the Worker itself (on Discord's endpoint PING a
 ## Setup
 
 ```powershell
-.\scripts\setup.ps1 -Mode Provision   # D1/R2/Queue/Pages + first deploy (refuses to run on a non-yoink remote)
+.\scripts\setup.ps1 -Mode Provision   # D1/Queue/Pages + first deploy (refuses to run on a non-yoink remote)
 .\scripts\setup.ps1 -Mode Secrets     # hidden prompts → Cloudflare + GitHub Actions; generates WORKER_SYNC_SECRET
 .\scripts\setup.ps1 -Mode Deploy      # Worker + Pages, prints endpoint URL and invite links
 ```
