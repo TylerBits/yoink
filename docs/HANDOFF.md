@@ -29,6 +29,18 @@ Then in the Discord Developer Portal set the Interactions Endpoint URL to `https
 
 Game hub: create a guild per `docs/ARCHITECTURE.md` → *Hub guild requirements* (**Community on**, named `Yoink` with Yoink's icon, game channels private, Yoink role with Manage Channels + View Channels + Send Messages + Embed Links), put its ID in `HUB_GUILD_IDS` in `wrangler.toml`, then `npx wrangler d1 migrations apply yoink-db --remote` and `npm run deploy`. New slash commands register themselves: the Worker PUTs `worker/commands.ts` when its hash changes, on the next cron (≤30 min) or when the endpoint URL is saved in the Developer Portal. Immediate: `$env:DISCORD_APPLICATION_ID='…'; $env:DISCORD_BOT_TOKEN='…'; node scripts/register-commands.ts`.
 
+## Live status (verified 2026-12-17)
+
+- `0004_hub.sql` is applied on remote D1. `/follow` and `/unfollow` are live: the Worker registers commands on cron when `worker/commands.ts` changes. Saving an unchanged Interactions Endpoint URL in the Developer Portal did **not** trigger a re-sync, so wait for the next `*/30` cron or run `scripts/register-commands.ts`.
+- Hub guild **Yoink** (`1582868495375278154`, in `HUB_GUILD_IDS`): Community on; @everyone cannot send messages; Yoink's role has Manage Channels, View Channels, Send Messages, Embed Links and Manage Webhooks.
+- Test follower server **Yoink Test** (`1582869514113130669`), `#general`.
+- End-to-end test with Apex Legends (`steam:1172470`):
+  - `/follow` created an uncategorized `#apex-legends` Announcement channel and attached the follower webhook.
+  - A `feeds=patches` poll queued **1** post (the hub only). The crossposted copy arrived as `Yoink #apex-legends [SERVER]`.
+  - `/unfollow` removed the webhook (Channels Followed: 0) and set followers to 0.
+- **Components V2 crossposting: VERIFIED.** Headings, body, gallery images, link buttons and footer all survive Follow, so `HUB_USE_LEGACY_EMBEDS = "false"` stays.
+- Manual leftover: the hub server has **no icon yet**. Upload Yoink's avatar in the hub's Server Settings; it is the sender branding on every followed post.
+
 ## Decisions to remember
 
 - Deal cards: official stores only (`OFFICIAL_SHOPS`), ITAD URLs passed through untouched. Footer is `Official authorized stores via ITAD`; flip `AFFILIATE_MODE` in `shared/brand.ts` once direct affiliate feeds exist.

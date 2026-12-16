@@ -129,12 +129,13 @@ export async function follow(env: Env, g: Game | null, target: string | undefine
 export async function unfollow(env: Env, g: Game | null, only: string | null, guild: string): Promise<Message> {
   if (!g) return infoCard('Pick a game from the list as you type.');
   const { results } = await env.DB.prepare(
-    `SELECT f.channel_id, f.webhook_id, h.channel_id AS hub FROM game_follows f JOIN hub_channels h USING (game_key)
+    `SELECT f.channel_id, f.webhook_id, h.channel_id AS hub, h.name FROM game_follows f JOIN hub_channels h USING (game_key)
      WHERE f.guild_id = ?1 AND f.game_key = ?2 AND (?3 IS NULL OR f.channel_id = ?3)`,
   )
     .bind(guild, g.key, only)
-    .all<{ channel_id: string; webhook_id: string | null; hub: string }>();
+    .all<{ channel_id: string; webhook_id: string | null; hub: string; name: string }>();
   if (!results.length) return infoCard(`This server isn't following **${g.name}**${only ? ` in <#${only}>` : ''}.`);
+  const name = results[0].name; // the autocomplete passes the hub key, so take the display name from the hub row
   for (const r of results) {
     const id = r.webhook_id ?? (await scanWebhook(env, r.channel_id, r.hub));
     if (!id) continue; // already gone
@@ -146,7 +147,7 @@ export async function unfollow(env: Env, g: Game | null, only: string | null, gu
     env.DB.prepare(`DELETE FROM game_follows WHERE guild_id = ?1 AND game_key = ?2 AND (?3 IS NULL OR channel_id = ?3)`).bind(guild, g.key, only),
     recount(env, g.key),
   ]);
-  return infoCard(`Stopped **${g.name}** updates${only ? ` in <#${only}>` : ''}.`);
+  return infoCard(`Stopped **${name}** updates${only ? ` in <#${only}>` : ''}.`);
 }
 
 /**
