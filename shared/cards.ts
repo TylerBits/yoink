@@ -4,6 +4,7 @@ import {
   button,
   container,
   gallery,
+  isHttpsUrl,
   linkButton,
   message,
   row,
@@ -13,7 +14,7 @@ import {
   type Message,
 } from './components.ts';
 import { buttonEmoji, emoji } from './emojis.ts';
-import { duration, money, stamp, steamHeader, steamStore, truncate } from './format.ts';
+import { duration, money, splitText, stamp, steamHeader, steamStore, truncate } from './format.ts';
 import type { Deal, Drop, Freebie, PatchNote } from './types.ts';
 
 export const BTN = { yoinked: 'y:yoinked', w: 'y:w', remind: 'y:remind' } as const;
@@ -81,18 +82,83 @@ export function dropCard(drop: Drop, others: Drop[] = []): Message {
   return message([container(COLOR.violet, parts), more.length ? text(`**More live drops**\n${more.join('\n')}`) : null]);
 }
 
-export function patchCard(p: PatchNote, appName: string): Message {
-  return message([
-    container(COLOR.amber, [
-      gallery([{ url: steamHeader(p.appId), description: appName }]),
-      text(`### ${emoji('patch')} ${appName}: patch notes\n**${truncate(p.title, 200)}**\nPosted ${stamp(p.date * 1000, 'f')} (${stamp(p.date * 1000)})`),
-      p.excerpt ? text(`>>> ${p.excerpt}`) : null,
-      separator(),
-      row([linkButton('Read full patch notes', p.url), linkButton('Steam page', steamStore(p.appId))]),
-      footer('Official developer announcement'),
-    ]),
-  ]);
+export const PART_MAX_CHARS = 3500; // text per message part (Discord's hard cap is 4000)
+export const PART_MAX_BYTES = 8192; // serialized payload per part, under Discord's ~10 KB 413 (40005) cap on V2 messages
+const HEADER_CHARS = 420; // title block + footer
+export const bytes = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length;
+
+/**
+ * Patch Bot-style update post: full notes as Discord markdown, split over up to `parts` messages
+ * (one when it fits; the last is cut with a link to the rest). Link buttons only, so crossposted copies still work.
+ */
+export function updateCard(p: PatchNote, appName: string, parts = 1): Message[] {
+  const header = p.image ?? (p.appId ? steamHeader(p.appId) : null);
+  const body = p.body || p.excerpt;
+  // Non-ASCII text costs up to 3 bytes a char, so size chunks by the body's bytes-per-char ratio.
+  const ratio = Math.max(1, new TextEncoder().encode(body).length / Math.max(1, body.length));
+  const size = Math.floor(Math.min(PART_MAX_CHARS - HEADER_CHARS, (PART_MAX_BYTES - 2200) / ratio));
+  // ponytail: hub posts cap at 3 messages; longer notes end with "Read full notes"
+  const chunks = splitText(body, size, parts);
+  if (!chunks.length) chunks.push('');
+  return chunks.map((chunk, n) => {
+    const build = (c: string) => {
+      const first = n === 0;
+      const last = n === chunks.length - 1;
+      return message([
+        container(COLOR.amber, [
+          first && header ? gallery([{ url: header, description: appName }]) : null,
+          first
+            ? text(`### ${emoji('patch')} ${appName}: ${p.patch ? 'patch notes' : 'update'}\n**${truncate(p.title, 200)}**\nPosted ${stamp(p.date * 1000, 'f')} (${stamp(p.date * 1000)})`)
+            : null,
+          c ? text(c) : null,
+          last ? gallery(p.images.filter((u) => u !== header).map((url) => ({ url }))) : null,
+          last ? separator() : null,
+          last ? row([linkButton('Read full notes', p.url), p.appId ? linkButton('Steam page', steamStore(p.appId)) : null]) : null,
+          last ? footer('Official developer announcement') : null,
+        ]),
+      ]);
+    };
+    // Safety net (long image URLs, odd markup): trim until the part fits.
+    let c = chunk;
+    let msg = build(c);
+    while (bytes(msg) > PART_MAX_BYTES && c.length > 200) msg = build((c = truncate(c, Math.floor(c.length * 0.85))));
+    return msg;
+  });
 }
+
+/**
+ * Fallback for HUB_USE_LEGACY_EMBEDS: one classic embed message. Up to 4 image embeds share the article
+ * `url`, so Discord merges them into one multi-image grid.
+ */
+export function updateEmbeds(p: PatchNote, appName: string): Message[] {
+  const header = p.image ?? (p.appId ? steamHeader(p.appId) : null);
+  const images = [...new Set([header, ...p.images].filter((u): u is string => isHttpsUrl(u)))].slice(0, 4);
+  const [first, ...rest] = images;
+  const embeds = [
+    {
+      title: truncate(`${appName}: ${p.title}`, 256),
+      url: p.url,
+      description: truncate(p.body || p.excerpt, 3500),
+      color: COLOR.amber,
+      timestamp: new Date(p.date * 1000).toISOString(),
+      footer: { text: `${BRAND.footer} • Official developer announcement` },
+      ...(first ? { image: { url: first } } : {}),
+    },
+    ...rest.map((url) => ({ url: p.url, image: { url } })),
+  ];
+  return [
+    {
+      flags: 0,
+      embeds,
+      components: [row([linkButton('Read full notes', p.url), p.appId ? linkButton('Steam page', steamStore(p.appId)) : null])].filter(
+        (c): c is Component => !!c,
+      ),
+      allowed_mentions: { parse: [] },
+    },
+  ];
+}
+
+export const patchCard = (p: PatchNote, appName: string): Message => updateCard(p, appName)[0];
 
 export function freebieCard(f: Freebie): Message {
   const lines = [

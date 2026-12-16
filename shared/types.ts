@@ -14,6 +14,8 @@ export interface Alert {
   hubOnly?: boolean; // Hub channel only, no server routing
   thread?: string; // thread title when the target is a Forum channel
   message: Message;
+  gameKey?: string; // e.g. steam:730, mc:java: also posted to that game's hub channel, which servers Follow
+  hubParts?: Message[]; // longer multi-message version for the hub channel (default: [message])
 }
 
 /** Queue message: one Discord post, or one chunk (<=100 games) of a large Steam library to store. */
@@ -31,6 +33,7 @@ export interface PostMsg {
   crosspost?: boolean;
   replyTo?: string;
   message: Message;
+  more?: Message[]; // follow-up parts, posted (and crossposted) in order after `message`
 }
 
 /** GET /sync/tracked */
@@ -41,10 +44,19 @@ export interface TrackedApp {
   patch: number; // 1 when owned or /track
   users: number;
 }
+/** A game with a hub Announcement channel that servers can Follow. */
+export interface HubGame {
+  game_key: string;
+  app_id: number | null;
+  name: string;
+  followers: number;
+}
 export interface TrackedState {
   regions: string[];
   linkedUsers: number;
   apps: TrackedApp[];
+  hub: HubGame[];
+  hubUseLegacyEmbeds?: boolean; // HUB_USE_LEGACY_EMBEDS in wrangler.toml, if V2 posts don't survive crossposting
 }
 
 export type Badge = 'NEW HISTORICAL LOW' | 'MATCHES HISTORICAL LOW' | 'NEAR LOW';
@@ -99,11 +111,15 @@ export interface Freebie {
 
 export interface PatchNote {
   gid: string;
-  appId: number;
+  appId: number | null; // null for non-Steam sources
   title: string;
   url: string;
   date: number; // unix seconds
   excerpt: string;
+  body: string; // Discord markdown
+  images: string[];
+  image?: string; // header art; Steam header when absent
+  patch: boolean; // tagged/titled as patch notes (vs. other official news)
 }
 
 export interface Snapshot<T> {

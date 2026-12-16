@@ -20,6 +20,7 @@ Runs at **$0/month**: Cloudflare Workers Free (HTTP interactions, D1, Queues, on
 | `/unlink-steam` | anywhere | Hard-deletes every row tied to your Discord ID |
 | `/track game`, `/untrack game` | anywhere | Manual watch list |
 | `/setup [feed] [channel] [role] [region]` | servers, Manage Server | Route `deals` / `drops` / `freebies` / `patches` to a text, announcement or forum channel |
+| `/follow game channel`, `/unfollow game [channel]` | servers, Manage Server | Full official update posts for any Steam game, Minecraft, VALORANT or League, delivered through Discord's channel Follow |
 
 ## Layout
 

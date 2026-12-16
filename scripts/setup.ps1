@@ -16,7 +16,7 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 $Repo = 'TylerBits/yoink'
 $Db = 'yoink-db'
 $Queue = 'yoink-alerts'
-$Permissions = '309237730304'
+$Permissions = '309774601216' # + Manage Webhooks, for /follow
 $UuidPattern = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 
 # ---- guard: never run against the private bot ----

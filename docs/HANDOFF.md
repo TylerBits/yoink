@@ -10,7 +10,8 @@ Yoink is a standalone TypeScript Discord app: Cloudflare Workers Free (HTTP inte
 | Sync API (`/sync/tracked`, `/sync/snapshot/*`, `/sync/alerts`) | `worker/sync.ts` | `Authorization: Bearer WORKER_SYNC_SECRET` |
 | Fan-out + large-library writes | Queue `yoink-alerts` → `deliver()` | 10 msgs/batch; prunes channels on 403/404 |
 | Cron `*/30` | `worker/index.ts` | dispatches `poll.yml` (deals+drops every run, freebies+patches at :00), reminders, command sync |
-| Polling | `jobs/` on GitHub Actions | ITAD deals, dropsalerts Twitch drops, GamerPower freebies, Steam patch notes |
+| Polling | `jobs/` on GitHub Actions | ITAD deals, dropsalerts Twitch drops, GamerPower freebies, Steam + curated game updates |
+| Game updates hub | `/follow`, `/unfollow` in `worker/interactions.ts` | One Announcement channel per game in `HUB_GUILD_IDS`; servers Follow it, Discord does the fan-out |
 | Storage | D1 `yoink-db` | schema in `migrations/` |
 | Web | Worker static assets from `web/` | live card preview + telemetry strip + legal pages |
 
@@ -19,12 +20,14 @@ Slash commands are registered by the Worker itself (on Discord's endpoint PING a
 ## Setup
 
 ```powershell
-.\scripts\setup.ps1 -Mode Provision   # D1/Queue/Pages + first deploy (refuses to run on a non-yoink remote)
+.\scripts\setup.ps1 -Mode Provision   # D1/Queue + first deploy (refuses to run on a non-yoink remote)
 .\scripts\setup.ps1 -Mode Secrets     # hidden prompts → Cloudflare + GitHub Actions; generates WORKER_SYNC_SECRET
-.\scripts\setup.ps1 -Mode Deploy      # Worker + Pages, prints endpoint URL and invite links
+.\scripts\setup.ps1 -Mode Deploy      # Worker (+ web/ static assets), prints endpoint URL and invite links
 ```
 
 Then in the Discord Developer Portal set the Interactions Endpoint URL to `https://<worker>/interactions`.
+
+Game hub: create a guild per `docs/ARCHITECTURE.md` → *Hub guild requirements* (**Community on**, named `Yoink` with Yoink's icon, game channels private, Yoink role with Manage Channels + View Channels + Send Messages + Embed Links), put its ID in `HUB_GUILD_IDS` in `wrangler.toml`, then `npx wrangler d1 migrations apply yoink-db --remote` and `npm run deploy`. New slash commands register themselves: the Worker PUTs `worker/commands.ts` when its hash changes, on the next cron (≤30 min) or when the endpoint URL is saved in the Developer Portal. Immediate: `$env:DISCORD_APPLICATION_ID='…'; $env:DISCORD_BOT_TOKEN='…'; node scripts/register-commands.ts`.
 
 ## Decisions to remember
 
@@ -32,6 +35,9 @@ Then in the Discord Developer Portal set the Interactions Endpoint URL to `https
 - Freebies: full games on Steam/Epic/GOG only. Steam ones need ≥75% positive of ≥250 reviews; Epic/GOG exempt.
 - Hub drops: ≥3 linked owners, or any owner while fewer than 10 users are linked, or a curated top-15 game (`TOP_DROP_GAMES`).
 - `/link-steam` libraries over 250 games are written through the Queue in 100-game chunks; every INSERT is ≤20 rows (≤100 bound params).
+- Game updates scale through Discord's channel Follow, not our Queue: one hub post per update, free for any number of servers. Keep the repo **public** (unlimited Actions minutes).
+- GTA Online: big events come from GTA V Enhanced's Steam news (app 3240220). The weekly bonus posts are only on Rockstar Newswire, which blocks plain fetches, so they stay in the separate GTAO Weekly Bot.
+- Fortnite has no fetchable official feed (403), so it is not a curated source.
 - `ponytail:` comments mark deliberate shortcuts (run `/ponytail-debt` to list them).
 
 ## Not done yet

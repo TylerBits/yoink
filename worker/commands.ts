@@ -25,6 +25,23 @@ export const COMMANDS = [
   { name: 'track', description: 'Watch a game for deals and patches', options: [game('Game to track')], ...ANYWHERE },
   { name: 'untrack', description: 'Stop watching a game', options: [game('Game to stop tracking')], ...ANYWHERE },
   {
+    name: 'follow',
+    description: "Get a game's official updates in a channel (via Discord's Follow, like an announcement channel)",
+    default_member_permissions: String(1 << 5), // Manage Server
+    options: [
+      game('Game to follow'),
+      { type: CHANNEL, name: 'channel', description: 'Text channel for the updates', required: true, channel_types: [0] },
+    ],
+    ...SERVER_ONLY,
+  },
+  {
+    name: 'unfollow',
+    description: "Stop a game's updates in this server",
+    default_member_permissions: String(1 << 5),
+    options: [game('Game to stop following'), { type: CHANNEL, name: 'channel', description: 'Only this channel (default: all)', channel_types: [0] }],
+    ...SERVER_ONLY,
+  },
+  {
     name: 'setup',
     description: 'Choose where this server gets Yoink alerts',
     default_member_permissions: String(1 << 5), // Manage Server

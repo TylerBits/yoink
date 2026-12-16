@@ -2,7 +2,7 @@
 // Queue consumer and cron live here too: everything that posts to Discord outside an interaction.
 import { message, text } from '../shared/components.ts';
 import { hashOf } from '../shared/hash.ts';
-import type { Alert, Feed, LibraryMsg, PostMsg, QueueMsg, TrackedApp } from '../shared/types.ts';
+import type { Alert, Feed, HubGame, LibraryMsg, PostMsg, QueueMsg, TrackedApp } from '../shared/types.ts';
 import { COMMANDS } from './commands.ts';
 import { gameInserts } from './sql.ts';
 import { discord } from './discord.ts';
@@ -25,7 +25,7 @@ export async function handleSync(req: Request, env: Env, path: string): Promise<
   if (!safeEqual(token, env.WORKER_SYNC_SECRET)) return new Response('Unauthorized', { status: 401 });
 
   if (req.method === 'GET' && path === '/sync/tracked') {
-    const [apps, regions, linked] = await env.DB.batch([
+    const [apps, regions, linked, hub] = await env.DB.batch([
       env.DB.prepare(
         `SELECT t.app_id, a.name,
                 MAX(t.source IN ('wishlist', 'manual')) AS deal,
@@ -36,11 +36,14 @@ export async function handleSync(req: Request, env: Env, path: string): Promise<
       ),
       env.DB.prepare(`SELECT DISTINCT g.region FROM guilds g JOIN guild_subscriptions s USING (guild_id) WHERE s.feed = 'deals'`),
       env.DB.prepare(`SELECT COUNT(*) AS n FROM users WHERE steam_id64 IS NOT NULL`),
+      env.DB.prepare(`SELECT game_key, app_id, name, followers FROM hub_channels`),
     ]);
     return Response.json({
       apps: apps.results as unknown as TrackedApp[],
       regions: (regions.results as { region: string }[]).map((r) => r.region),
       linkedUsers: (linked.results[0] as { n: number } | undefined)?.n ?? 0,
+      hub: hub.results as unknown as HubGame[],
+      hubUseLegacyEmbeds: env.HUB_USE_LEGACY_EMBEDS === 'true',
     });
   }
 
@@ -72,7 +75,13 @@ export async function fanOut(env: Env, alerts: Alert[]) {
     const chunk = keys.slice(i, i + 90);
     lookups.push(env.DB.prepare(`SELECT key, hash FROM alert_state_hashes WHERE key IN (${chunk.map(() => '?').join(',')})`).bind(...chunk));
   }
-  for (const r of await env.DB.batch<{ key: string; hash: string }>(lookups)) for (const row of r.results) stored.set(row.key, row.hash);
+  const gameKeys = [...new Set(alerts.flatMap((a) => (a.gameKey ? [a.gameKey] : [])))];
+  if (gameKeys.length) {
+    lookups.push(env.DB.prepare(`SELECT game_key AS key, channel_id AS hash FROM hub_channels WHERE game_key IN (${gameKeys.map(() => '?').join(',')})`).bind(...gameKeys));
+  }
+  const looked = await env.DB.batch<{ key: string; hash: string }>(lookups);
+  const hubs = new Map((gameKeys.length ? looked.pop()!.results : []).map((r) => [r.key, r.hash]));
+  for (const r of looked) for (const row of r.results) stored.set(row.key, row.hash);
 
   const changed = alerts.filter((a) => stored.get(a.key) !== a.hash);
   if (!changed.length) return { received: alerts.length, changed: 0, queued: 0 };
@@ -101,6 +110,12 @@ export async function fanOut(env: Env, alerts: Alert[]) {
       });
     }
     if (a.hub && env.HUB_CHANNEL_ID) posts.push({ channelId: env.HUB_CHANNEL_ID, crosspost: true, message: a.message });
+    // Game hub: posted once, crossposted; Discord delivers it to every following server.
+    const hub = a.gameKey && hubs.get(a.gameKey);
+    if (hub) {
+      const [first, ...more] = a.hubParts?.length ? a.hubParts : [a.message];
+      posts.push({ channelId: hub, crosspost: true, message: first, ...(more.length ? { more } : {}) });
+    }
   });
   for (let i = 0; i < posts.length; i += 100) await env.ALERTS.sendBatch(posts.slice(i, i + 100).map((body) => ({ body })));
   return { received: alerts.length, changed: changed.length, queued: posts.length };
@@ -111,6 +126,7 @@ function routeQuery(env: Env, a: Alert): D1PreparedStatement {
     return env.DB.prepare(`SELECT channel_id, channel_type, role_id, NULL AS users FROM guild_subscriptions WHERE feed = ?`).bind(a.feed);
   }
   // Guilds where someone who tracks this app has used Yoink. Deals also match the server's price region.
+  // Guilds that Follow this game's hub channel already get it from there.
   return env.DB.prepare(
     `SELECT s.channel_id, s.channel_type, s.role_id, group_concat(DISTINCT t.discord_id) AS users
      FROM guild_subscriptions s
@@ -118,8 +134,9 @@ function routeQuery(env: Env, a: Alert): D1PreparedStatement {
      JOIN user_guilds ug ON ug.guild_id = s.guild_id
      JOIN user_tracked_games t ON t.discord_id = ug.discord_id
      WHERE s.feed = ?1 AND t.app_id = ?2 AND t.source IN (${SOURCES[a.feed]}) AND (?3 IS NULL OR g.region = ?3)
+       AND s.guild_id NOT IN (SELECT guild_id FROM game_follows WHERE game_key = ?4)
      GROUP BY s.channel_id`,
-  ).bind(a.feed, a.appId, a.feed === 'deals' ? a.region ?? null : null);
+  ).bind(a.feed, a.appId, a.feed === 'deals' ? a.region ?? null : null, a.gameKey ?? null);
 }
 
 /** Pings go in a text line above the card; only the named users/role may be pinged. */
@@ -166,6 +183,17 @@ export async function deliver(batch: MessageBatch<QueueMsg>, env: Env): Promise<
       if (q.crosspost) {
         const { id } = await res.json<{ id: string }>();
         await discord(env, 'POST', `/channels/${q.channelId}/messages/${id}/crosspost`);
+      }
+      // Follow-up parts of a long hub post, in order, inside this one Queue message. Best effort and
+      // never retried: part one is already posted, so a retry would post it twice.
+      for (const part of q.more ?? []) {
+        await new Promise((r) => setTimeout(r, 500));
+        const r = await discord(env, 'POST', `/channels/${q.channelId}/messages`, part);
+        if (!r.ok) {
+          console.error(`hub part failed ${r.status} in ${q.channelId}: ${(await r.text()).slice(0, 200)}`);
+          break;
+        }
+        if (q.crosspost) await discord(env, 'POST', `/channels/${q.channelId}/messages/${(await r.json<{ id: string }>()).id}/crosspost`);
       }
       m.ack();
     }

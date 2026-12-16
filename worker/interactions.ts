@@ -8,6 +8,8 @@ import { lookupDeal } from '../shared/itad.ts';
 import { fetchAppNames, fetchOwned, fetchPatchNotes, fetchWishlist, privacyStatus, resolveSteamId, searchApps } from '../shared/steam.ts';
 import type { Deal, Drop, Feed, LibraryMsg, Snapshot } from '../shared/types.ts';
 import { editOriginal } from './discord.ts';
+import { FOLLOW_PREFIX, follow, parseFollowGame, pruneStaleFollows, unfollow } from './hub.ts';
+import { searchSources } from '../shared/sources.ts';
 import { gameInserts } from './sql.ts';
 import type { Env } from './env.ts';
 
@@ -198,7 +200,7 @@ async function patch(env: Env, i: Interaction): Promise<Message> {
   return latest ? patchCard(latest, g.name) : infoCard(`No official patch notes posted for **${g.name}** recently.`, false);
 }
 
-async function setup(env: Env, i: Interaction): Promise<Response> {
+async function setup(env: Env, i: Interaction, ctx: ExecutionContext): Promise<Response> {
   const guild = installedGuild(i);
   if (!guild) return say('Add Yoink to this server first, then run /setup.');
   const feed = opt(i, 'feed') as Feed | undefined;
@@ -228,6 +230,8 @@ async function setup(env: Env, i: Interaction): Promise<Response> {
     done += `**${feed}** alerts turned off.`;
   }
   await env.DB.batch(stmts);
+  // A follow whose webhook was deleted by hand would otherwise suppress this server's patch alerts forever.
+  if (feed === 'patches' && channel) ctx.waitUntil(pruneStaleFollows(env, guild).catch((e) => console.warn(`prune follows: ${e}`)));
   return say(done || 'Nothing to change. Pick a `feed` and `channel`, or a `region`.');
 }
 
@@ -280,6 +284,21 @@ async function autocomplete(env: Env, i: Interaction): Promise<Response> {
       .bind(userId(i), `%${term}%`)
       .all<{ app_id: number; name: string }>();
     choices = results.map((r) => ({ name: r.name.slice(0, 100), value: `${r.app_id}:${r.name}`.slice(0, 100) }));
+  } else if (i.data?.name === 'unfollow') {
+    const { results } = await env.DB.prepare(
+      `SELECT DISTINCT h.game_key, h.name FROM game_follows f JOIN hub_channels h USING (game_key)
+       WHERE f.guild_id = ? AND h.name LIKE ? ORDER BY h.name LIMIT 25`,
+    )
+      .bind(i.guild_id ?? '', `%${term}%`)
+      .all<{ game_key: string; name: string }>();
+    choices = results.map((r) => ({ name: r.name.slice(0, 100), value: `${FOLLOW_PREFIX}${r.game_key}` }));
+  } else if (i.data?.name === 'follow') {
+    choices = searchSources(term).map((s) => ({ name: `${s.name} (official feed)`.slice(0, 100), value: `${FOLLOW_PREFIX}${s.key}` }));
+    if (term.length >= 2) {
+      const steam = await searchApps(term, regionFromLocale(i.locale));
+      choices.push(...steam.map((a) => ({ name: a.name.slice(0, 100), value: `${a.id}:${a.name}`.slice(0, 100) })));
+    }
+    choices = choices.slice(0, 25);
   } else if (term.length >= 2) {
     choices = (await searchApps(term, regionFromLocale(i.locale)))
       .slice(0, 25)
@@ -315,7 +334,16 @@ export async function handleInteraction(i: Interaction, env: Env, ctx: Execution
         case 'untrack':
           return track(env, i, false);
         case 'setup':
-          return setup(env, i);
+          return setup(env, i, ctx);
+        case 'follow':
+        case 'unfollow': {
+          const guild = installedGuild(i);
+          if (!guild) return say('Add Yoink to this server first.');
+          const g = parseFollowGame(opt(i, 'game'));
+          const channel = opt(i, 'channel');
+          // Deferred (type 5, ephemeral): hub creation + follow chain several Discord calls.
+          return defer(env, ctx, i, () => (i.data!.name === 'follow' ? follow(env, g, channel, guild) : unfollow(env, g, channel ?? null, guild)), true);
+        }
       }
   }
   return say('Unknown command.');

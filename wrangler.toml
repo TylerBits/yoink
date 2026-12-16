@@ -26,7 +26,7 @@ queue = "yoink-alerts"
 
 [[queues.consumers]]
 queue = "yoink-alerts"
-max_batch_size = 10 # <= 20 Discord calls per invocation, well under the 50-subrequest cap
+max_batch_size = 5 # <= 30 Discord calls per invocation (a 3-part hub post is 6), well under the 50-subrequest cap
 max_batch_timeout = 5
 max_retries = 5
 
@@ -34,6 +34,8 @@ max_retries = 5
 GITHUB_REPO = "TylerBits/yoink"
 GITHUB_WORKFLOW = "poll.yml"
 HUB_CHANNEL_ID = "" # optional: Announcement channel that gets freebies + major drops, crossposted
+HUB_USE_LEGACY_EMBEDS = "false" # "true" switches hub posts to classic embeds (read by the poller via /sync/tracked)
+HUB_GUILD_IDS = "1582868495375278154" # guild(s) Yoink creates one Announcement channel per followed game in (needs Manage Channels there); comma-separated, next is used when one is full
 
 # Secrets (scripts/setup.ps1 -Mode Secrets): DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_APPLICATION_ID,
 # STEAM_API_KEY, ITAD_API_KEY, GITHUB_DISPATCH_TOKEN, WORKER_SYNC_SECRET

@@ -20,6 +20,7 @@ export type Component = { type: number; [key: string]: unknown };
 export interface Message {
   flags: number;
   components: Component[];
+  embeds?: unknown[]; // legacy embed fallback only (flags without IS_COMPONENTS_V2)
   allowed_mentions: { parse?: string[]; users?: string[]; roles?: string[] };
 }
 

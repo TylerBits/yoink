@@ -3,5 +3,7 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["jobs", "scripts", "tests", "shared"]
+  "include": ["jobs", "scripts", "tests", "shared"],
+  // Imports worker/hub.ts (Workers types); that file is type-checked by tsconfig.json instead.
+  "exclude": ["tests/hub.test.ts"]
 }

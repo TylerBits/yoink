@@ -13,4 +13,6 @@ export interface Env {
   GITHUB_REPO: string;
   GITHUB_WORKFLOW: string;
   HUB_CHANNEL_ID?: string;
+  HUB_USE_LEGACY_EMBEDS?: string; // "true" = hub posts as classic embeds
+  HUB_GUILD_IDS?: string; // comma-separated guilds that hold the per-game Announcement channels
 }

@@ -115,7 +115,7 @@ async function telemetry() {
 
 function invites() {
   const id = window.YOINK.appId;
-  const perms = '309237730304'; // View, Send, Embed, Read History, Create Public Threads, Send in Threads. No Administrator.
+  const perms = '309774601216'; // View, Send, Embed, Read History, Create Public Threads, Send in Threads, Manage Webhooks (/follow). No Administrator.
   document.querySelectorAll('[data-invite]').forEach((a) => {
     a.href = a.dataset.invite === 'user'
       ? `https://discord.com/oauth2/authorize?client_id=${id}&integration_type=1&scope=applications.commands`

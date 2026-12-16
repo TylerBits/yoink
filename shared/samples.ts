@@ -48,6 +48,9 @@ export const samplePatch: PatchNote = {
   url: 'https://store.steampowered.com/news/app/730',
   date: Math.floor(Date.now() / 1000) - 3600,
   excerpt: '[MAPS] Fixed a boost spot on Mirage. [GAMEPLAY] Reduced the movement inaccuracy of the M4A1-S. [MISC] Various stability fixes.',
+  body: '### MAPS\n- Fixed a boost spot on Mirage.\n\n### GAMEPLAY\n- Reduced the movement inaccuracy of the M4A1-S.\n\n### MISC\n- Various stability fixes.',
+  images: [],
+  patch: true,
 };
 
 export const sampleFreebie: Freebie = {

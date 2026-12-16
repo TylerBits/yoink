@@ -45,6 +45,74 @@ export function plainText(s: string): string {
     .trim();
 }
 
+const CLAN_IMAGES = 'https://clan.akamai.steamstatic.com/images';
+
+/** Steam announcement BBCode (or HTML) → Discord markdown, plus the images it embeds. */
+export function bbcodeToMarkdown(s: string): { markdown: string; images: string[] } {
+  const images: string[] = [];
+  const img = (url: string) => {
+    images.push(url.trim().replace('{STEAM_CLAN_IMAGE}', CLAN_IMAGES));
+    return '';
+  };
+  const markdown = s
+    .replace(/\[img(?:\s+src="([^"]+)"[^\]]*)?\]([^[]*)\[\/img\]/gi, (_, src, inner) => img(src || inner))
+    .replace(/\{STEAM_CLAN_IMAGE\}\S+/g, (m) => img(m))
+    .replace(/\[previewyoutube="?([\w-]+)[^\]]*\]\s*\[\/previewyoutube\]/gi, '\nhttps://youtu.be/$1\n')
+    .replace(/\[h[1-6]\]([\s\S]*?)\[\/h[1-6]\]/gi, '\n### $1\n')
+    .replace(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi, '\n### $1\n')
+    .replace(/\[url="?([^"\]\s]+)"?[^\]]*\]([\s\S]*?)\[\/url\]/gi, (_, u, t) => (t.trim() ? `[${t.trim()}](${u})` : u))
+    .replace(/\[url\]([\s\S]*?)\[\/url\]/gi, '$1')
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+    .replace(/\[\/?(b|strong)\]|<\/?(b|strong)>/gi, '**')
+    .replace(/\[\/?(i|em)\]|<\/?(i|em)>/gi, '*')
+    .replace(/\[\/?u\]/gi, '__')
+    .replace(/\[\/?strike\]/gi, '~~')
+    .replace(/\[\*\]|<li[^>]*>/gi, '\n- ')
+    .replace(/\[\/p\]|\[\/(o?list|quote|table|tr|code)\]|\[hr\]\[\/hr\]|\[hr\]|<br\s*\/?>|<\/p>|<\/li>/gi, '\n')
+    // Remaining Steam tags only, by name, so markdown links like [notes](url) survive.
+    .replace(/\[\/?(p|o?list|quote|table|tr|td|th|code|spoiler|noparse|hr|video|carousel|dynamiclink|expand|\/?\*)(=[^\]]*)?(\s[^\]]*)?\]/gi, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n(- )?\s*\n(?=- )/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return { markdown, images: [...new Set(images)] };
+}
+
+/** Splits on paragraph boundaries into at most `parts` chunks of <= `size` chars; the last one is cut with an ellipsis. */
+export function splitText(s: string, size: number, parts: number): string[] {
+  const out: string[] = [];
+  let rest = s.trim();
+  while (rest && out.length < parts) {
+    if (rest.length <= size) {
+      out.push(rest);
+      rest = '';
+      break;
+    }
+    if (out.length === parts - 1) {
+      out.push(truncate(rest, size));
+      rest = '';
+      break;
+    }
+    const cut = Math.max(rest.lastIndexOf('\n\n', size), rest.lastIndexOf('\n', size));
+    const at = cut > size / 2 ? cut : size;
+    out.push(rest.slice(0, at).trim());
+    rest = rest.slice(at).trim();
+  }
+  return out;
+}
+
+/** Discord channel name: lowercase letters, digits and single hyphens, e.g. `counter-strike-2`. */
+export function channelSlug(name: string): string {
+  return name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90).replace(/-+$/, '') || 'game';
+}
+
 export function normalizeName(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]/g, '');
 }

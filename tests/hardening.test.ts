@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { classifyFreebie, isSteamFreebie, passesReviews, steamAppIdFrom, type GamerPowerItem } from '../shared/freebies.ts';
 import { isHubDrop } from '../jobs/drops.ts';
 import { MAX_ROWS_PER_INSERT, chunkedInsert, gameInserts } from '../worker/sql.ts';
+import { isDue, targets } from '../jobs/patches.ts';
 import { feedsFor } from '../worker/cadence.ts';
 
 const gp = (over: Partial<GamerPowerItem> = {}): GamerPowerItem => ({
@@ -62,6 +63,25 @@ test('D1 inserts never exceed 100 bound parameters', () => {
 test('cron gating: freebies + patches only on the top-of-hour run', () => {
   assert.equal(feedsFor(Date.UTC(2026, 0, 1, 12, 0)), 'deals drops freebies patches');
   assert.equal(feedsFor(Date.UTC(2026, 0, 1, 12, 30)), 'deals drops');
+});
+
+test('patch polling: hot apps every hour, each cold app exactly 4 times a day', () => {
+  for (let h = 0; h < 24; h++) assert.ok(isDue(730, true, h));
+  for (const id of [10, 11, 12, 13, 14, 15]) assert.equal(Array.from({ length: 24 }, (_, h) => isDue(id, false, h)).filter(Boolean).length, 4);
+  const tracked = {
+    regions: [],
+    linkedUsers: 0,
+    apps: Array.from({ length: 150 }, (_, k) => ({ app_id: 1000 + k, name: `A${k}`, deal: 0, patch: 1, users: 150 - k })),
+    hub: [
+      { game_key: 'steam:1149', app_id: 1149, name: 'A149', followers: 3 },
+      { game_key: 'steam:5', app_id: 5, name: 'Hub only', followers: 1 },
+      { game_key: 'mc:java', app_id: null, name: 'Minecraft', followers: 9 },
+    ],
+  };
+  const due = targets(tracked, 0);
+  assert.equal(due.filter((t) => t.hot).length, 102, 'top 100 + 2 followed Steam games');
+  assert.ok(due.find((t) => t.appId === 1149)?.hub, 'followed game polled for all news');
+  assert.ok(!due.some((t) => t.appId === 1100 + 0 && !t.hot && 1100 % 6 !== 0));
 });
 
 test('no bits-bot references or old IDs anywhere in the repo', () => {

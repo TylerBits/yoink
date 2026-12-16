@@ -1,4 +1,4 @@
-import { plainText, truncate } from './format.ts';
+import { bbcodeToMarkdown, plainText, truncate } from './format.ts';
 import type { PatchNote } from './types.ts';
 
 const API = 'https://api.steampowered.com';
@@ -9,8 +9,14 @@ export interface OwnedGame {
   name?: string;
 }
 
-async function getJson(url: string): Promise<any> {
-  const res = await fetch(url, { headers: { 'User-Agent': 'Yoink/1.0' } });
+async function getJson(url: string, attempt = 0): Promise<any> {
+  const res = await fetch(url, { headers: { 'User-Agent': 'Yoink/1.0' }, signal: AbortSignal.timeout(10_000) });
+  // Shared CI IPs get throttled: honour Retry-After, else back off 2 s, 4 s, 8 s.
+  if (res.status === 429 && attempt < 3) {
+    const wait = Number(res.headers.get('retry-after')) || 2 ** (attempt + 1);
+    await new Promise((r) => setTimeout(r, Math.min(wait, 30) * 1000));
+    return getJson(url, attempt + 1);
+  }
   // The URL may carry the API key, so it is never put in the error.
   if (!res.ok) throw new Error(`Steam request failed (${res.status}) ${new URL(url).pathname}`);
   return res.json();
@@ -79,23 +85,35 @@ interface NewsItem {
   contents: string;
 }
 
-/** Official developer patch notes only: no third-party press feeds. */
-export function filterPatchNotes(items: NewsItem[], appId: number): PatchNote[] {
+// ponytail: title heuristics, because big live games often skip the patchnotes tag; tune the word lists if they misfire
+const PATCH_TITLE = /\b(update|patch|hotfix|changelog|release notes|season\s+\d+|chapter\s+\d+)\b/i;
+const PROMO_TITLE = /\b(merch|soundtrack|sale|discount|bundle|giveaway|contest|livestream|twitch drops|art spotlight|cosplay)\b/i;
+
+/** Official developer announcements only (no third-party press feeds). `all` keeps non-patch news too, for hub-followed games. */
+export function filterPatchNotes(items: NewsItem[], appId: number, all = false): PatchNote[] {
   return items
-    .filter((i) => i.feedname === 'steam_community_announcements' && (i.tags ?? []).includes('patchnotes'))
-    .map((i) => ({
-      gid: i.gid,
-      appId,
-      title: i.title,
-      url: i.url,
-      date: i.date,
-      excerpt: truncate(plainText(i.contents), 400),
-    }));
+    .filter((i) => i.feedname === 'steam_community_announcements' && !PROMO_TITLE.test(i.title))
+    .map((i) => {
+      const { markdown, images } = bbcodeToMarkdown(i.contents);
+      return {
+        gid: i.gid,
+        appId,
+        title: i.title,
+        url: i.url,
+        date: i.date,
+        excerpt: truncate(plainText(i.contents), 400),
+        body: markdown,
+        images,
+        patch: (i.tags ?? []).includes('patchnotes') || PATCH_TITLE.test(i.title),
+      };
+    })
+    .filter((n) => all || n.patch);
 }
 
-export async function fetchPatchNotes(appId: number, count = 10): Promise<PatchNote[]> {
+/** One call: the latest few official announcements with full bodies (maxlength=0). */
+export async function fetchPatchNotes(appId: number, count = 5, all = false): Promise<PatchNote[]> {
   const data = await getJson(
-    `${API}/ISteamNews/GetNewsForApp/v2/?appid=${appId}&count=${count}&maxlength=1200&feeds=steam_community_announcements&tags=patchnotes`,
+    `${API}/ISteamNews/GetNewsForApp/v2/?appid=${appId}&count=${count}&maxlength=0&feeds=steam_community_announcements`,
   );
-  return filterPatchNotes(data?.appnews?.newsitems ?? [], appId);
+  return filterPatchNotes(data?.appnews?.newsitems ?? [], appId, all);
 }
