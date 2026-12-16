@@ -1,0 +1,36 @@
+name = "yoink"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+
+# One cron: dispatches the GitHub Actions poll (deals+drops every 30 min, freebies+patches hourly),
+# queues due reminders, and keeps slash commands in sync.
+[triggers]
+crons = ["*/30 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yoink-db"
+database_id = "e0cd8e87-8c4a-4b2b-aebd-5a61c7ba72ad" # scripts/setup.ps1 fills this in
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "SNAPSHOTS"
+bucket_name = "yoink-snapshots"
+
+[[queues.producers]]
+binding = "ALERTS"
+queue = "yoink-alerts"
+
+[[queues.consumers]]
+queue = "yoink-alerts"
+max_batch_size = 10 # <= 20 Discord calls per invocation, well under the 50-subrequest cap
+max_batch_timeout = 5
+max_retries = 5
+
+[vars]
+GITHUB_REPO = "TylerBits/yoink"
+GITHUB_WORKFLOW = "poll.yml"
+HUB_CHANNEL_ID = "" # optional: Announcement channel that gets freebies + major drops, crossposted
+
+# Secrets (scripts/setup.ps1 -Mode Secrets): DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_APPLICATION_ID,
+# STEAM_API_KEY, ITAD_API_KEY, GITHUB_DISPATCH_TOKEN, WORKER_SYNC_SECRET

@@ -1,0 +1,355 @@
+{
+  "deal": {
+    "flags": 32768,
+    "components": [
+      {
+        "type": 17,
+        "accent_color": 1096065,
+        "components": [
+          {
+            "type": 12,
+            "items": [
+              {
+                "media": {
+                  "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg"
+                },
+                "description": "Baldur's Gate 3"
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "### 🏷️ Baldur's Gate 3\n**📉 NEW HISTORICAL LOW**\n**$41.99 USD** ~~$59.99 USD~~ **-30%** at **Fanatical**\n🖥️ Steam: $47.99 USD\nAll-time low: $41.99 USD (US)\n⏳ Ends <t:1797709973:f> (<t:1797709973:R>)"
+          },
+          {
+            "type": 14,
+            "divider": true,
+            "spacing": 1
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Get it on Fanatical",
+                "url": "https://www.fanatical.com/"
+              },
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Steam page",
+                "url": "https://store.steampowered.com/app/1086940/"
+              }
+            ]
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 3,
+                "label": "Yoinked (0)",
+                "custom_id": "y:yoinked"
+              },
+              {
+                "type": 2,
+                "style": 2,
+                "label": "Remind Me (6h)",
+                "custom_id": "y:remind",
+                "emoji": {
+                  "name": "🔔"
+                }
+              },
+              {
+                "type": 2,
+                "style": 1,
+                "label": "W Deal",
+                "custom_id": "y:w"
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "-# Spotted by Yoink • /deal • Official authorized stores via ITAD"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "drop": {
+    "flags": 32768,
+    "components": [
+      {
+        "type": 17,
+        "accent_color": 9133302,
+        "components": [
+          {
+            "type": 10,
+            "content": "### 🎮 Rust drops are live\n**Rust Drops Round 42**\n⏳ Ends <t:1797882773:f> (<t:1797882773:R>)\n⏱️ Max watch time: 4h"
+          },
+          {
+            "type": 12,
+            "items": [
+              {
+                "media": {
+                  "url": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/8a100e4a-41f3-4142-90fc-b4090139734d.png"
+                },
+                "description": "Garage Door (Watch 1h)"
+              },
+              {
+                "media": {
+                  "url": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/8a100e4a-41f3-4142-90fc-b4090139734d.png"
+                },
+                "description": "Metal Facemask (Watch 2h)"
+              },
+              {
+                "media": {
+                  "url": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/8a100e4a-41f3-4142-90fc-b4090139734d.png"
+                },
+                "description": "Sleeping Bag (Watch 3h)"
+              },
+              {
+                "media": {
+                  "url": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/8a100e4a-41f3-4142-90fc-b4090139734d.png"
+                },
+                "description": "Rifle Skin (Watch 4h)"
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "- **Garage Door** · Watch 1h\n- **Metal Facemask** · Watch 2h\n- **Sleeping Bag** · Watch 3h\n- **Rifle Skin** · Watch 4h"
+          },
+          {
+            "type": 14,
+            "divider": true,
+            "spacing": 1
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Details",
+                "url": "https://www.twitch.tv/drops/campaigns"
+              },
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Link Account",
+                "url": "https://www.twitch.tv/settings/connections"
+              },
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Drops Inventory",
+                "url": "https://www.twitch.tv/drops/inventory"
+              }
+            ]
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 3,
+                "label": "Yoinked (0)",
+                "custom_id": "y:yoinked"
+              },
+              {
+                "type": 2,
+                "style": 2,
+                "label": "Remind Me (6h)",
+                "custom_id": "y:remind",
+                "emoji": {
+                  "name": "🔔"
+                }
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "-# Spotted by Yoink • /deal • Source: dropsalerts.com"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "patch": {
+    "flags": 32768,
+    "components": [
+      {
+        "type": 17,
+        "accent_color": 16096779,
+        "components": [
+          {
+            "type": 12,
+            "items": [
+              {
+                "media": {
+                  "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/header.jpg"
+                },
+                "description": "Counter-Strike 2"
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "### 🛠️ Counter-Strike 2: patch notes\n**Release Notes for 12/16/2026**\nPosted <t:1797447173:f> (<t:1797447173:R>)"
+          },
+          {
+            "type": 10,
+            "content": ">>> [MAPS] Fixed a boost spot on Mirage. [GAMEPLAY] Reduced the movement inaccuracy of the M4A1-S. [MISC] Various stability fixes."
+          },
+          {
+            "type": 14,
+            "divider": true,
+            "spacing": 1
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Read full patch notes",
+                "url": "https://store.steampowered.com/news/app/730"
+              },
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Steam page",
+                "url": "https://store.steampowered.com/app/730/"
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "-# Spotted by Yoink • /deal • Official developer announcement"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "freebie": {
+    "flags": 32768,
+    "components": [
+      {
+        "type": 17,
+        "accent_color": 1096065,
+        "components": [
+          {
+            "type": 12,
+            "items": [
+              {
+                "media": {
+                  "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145360/header.jpg"
+                },
+                "description": "Sample Indie Game"
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "### 🎁 Sample Indie Game\n**100% OFF • FREE TO KEEP** ~~$19.99~~\nPlatforms: Epic Games Store\n⏳ Ends <t:1797969173:f> (<t:1797969173:R>)"
+          },
+          {
+            "type": 14,
+            "divider": true,
+            "spacing": 1
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Claim it",
+                "url": "https://www.gamerpower.com/"
+              }
+            ]
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 3,
+                "label": "Yoinked (0)",
+                "custom_id": "y:yoinked"
+              },
+              {
+                "type": 2,
+                "style": 2,
+                "label": "Remind Me (6h)",
+                "custom_id": "y:remind",
+                "emoji": {
+                  "name": "🔔"
+                }
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "-# Spotted by Yoink • /deal • Source: GamerPower"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  },
+  "privacy": {
+    "flags": 32832,
+    "components": [
+      {
+        "type": 17,
+        "accent_color": 16096779,
+        "components": [
+          {
+            "type": 10,
+            "content": "### ⚠️ Your Steam game details and wishlist are private\nYoink linked `76561197960287930` but can't see everything yet. Fix it in two steps:"
+          },
+          {
+            "type": 10,
+            "content": "1. Open **Steam → Profile → Edit Profile → Privacy Settings** and set **Game details** to **Public** (untick *Always keep my total playtime private* if you like).\n2. Run **/link-steam** again."
+          },
+          {
+            "type": 10,
+            "content": "Meanwhile, **/track** any game by name and Yoink will watch it for deals and patches right away."
+          },
+          {
+            "type": 1,
+            "components": [
+              {
+                "type": 2,
+                "style": 5,
+                "label": "Open privacy settings",
+                "url": "https://steamcommunity.com/my/edit/settings"
+              }
+            ]
+          },
+          {
+            "type": 10,
+            "content": "-# Spotted by Yoink • /deal"
+          }
+        ]
+      }
+    ],
+    "allowed_mentions": {
+      "parse": []
+    }
+  }
+}

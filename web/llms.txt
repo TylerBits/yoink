@@ -1,0 +1,7 @@
+# Yoink — Steam Deals, Twitch Drops & Patches
+
+> Yoink is a free Discord app. It alerts servers when Steam wishlist games reach historical lows on official stores (Steam, Fanatical, Humble Bundle, Green Man Gaming, GOG; never keyshops), when Twitch drops go live for games a user owns, when games go 100% off to keep, and when developers post official Steam patch notes.
+
+- Commands: /deal, /drops, /patch (usable in any DM or server via User Install), /link-steam, /unlink-steam, /track, /untrack, /setup
+- Privacy: no message reading, no privileged intents, no unsolicited DMs; /unlink-steam hard-deletes user data
+- Pages: [Privacy](https://yoink.pages.dev/privacy), [Terms](https://yoink.pages.dev/terms), [Affiliate disclosure](https://yoink.pages.dev/affiliate-disclosure)

@@ -1,0 +1,26 @@
+{
+  "name": "yoink",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yoink — Steam Deals, Twitch Drops & Patches for Discord",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "test": "node --test tests/*.test.ts",
+    "build:web": "node scripts/build-web.ts",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:web": "npm run build:web && wrangler pages deploy web --project-name yoink",
+    "register": "node scripts/register-commands.ts",
+    "poll": "node jobs/run.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250601.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.20.0"
+  }
+}

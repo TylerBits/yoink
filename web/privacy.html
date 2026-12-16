@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy · Yoink</title>
+  <meta name="description" content="Privacy Policy for Yoink — Steam Deals, Twitch Drops &amp; Patches.">
+  <meta name="theme-color" content="#0F1115">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top"><a class="logo" href="/">Yoink<span>.</span></a><nav aria-label="Main"><a href="/">Home</a></nav></header>
+    <main class="legal">
+      <h1>Privacy Policy</h1>
+      <p>Last updated: 17 December 2026</p>
+      <h2>What Yoink stores</h2>
+      <ul>
+        <li>Your Discord user ID, and the IDs of servers (with Yoink installed) where you have used Yoink.</li>
+        <li>If you run <code>/link-steam</code>: your SteamID64, price region, and the app IDs on your public Steam wishlist and library.</li>
+        <li>Games you add with <code>/track</code>, reminders you set, and your clicks on card buttons.</li>
+        <li>For servers: channel IDs, role IDs and region chosen with <code>/setup</code>.</li>
+      </ul>
+      <h2>What Yoink never does</h2>
+      <ul>
+        <li>It does not read message content, member lists or presence (no privileged intents).</li>
+        <li>It does not send unsolicited direct messages.</li>
+        <li>It does not sell or share your data. It does not use advertising trackers.</li>
+      </ul>
+      <h2>Why</h2>
+      <p>Only to post the deal, drop, patch and free-game alerts you asked for, in the servers where you use Yoink.</p>
+      <h2>Where</h2>
+      <p>Data is stored in Cloudflare D1 and R2. Steam, IsThereAnyDeal, dropsalerts.com and GamerPower are queried for public game data; your Discord ID is never sent to them. Polling runs on GitHub Actions.</p>
+      <h2>Deleting your data</h2>
+      <p>Run <code>/unlink-steam</code> at any time. It permanently deletes every row tied to your Discord ID immediately (GDPR Art. 17 / CCPA). Server data is removed when an admin turns feeds off with <code>/setup</code>, or automatically when Yoink loses access to a channel.</p>
+      <h2>Contact</h2>
+      <p>Open an issue on the project&#39;s GitHub repository.</p>
+    </main>
+    <footer class="bottom"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/affiliate-disclosure">Affiliate disclosure</a></footer>
+  </div>
+</body>
+</html>

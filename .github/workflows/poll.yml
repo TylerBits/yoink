@@ -1,0 +1,39 @@
+name: Yoink Poll
+
+# No `schedule:` trigger on purpose: GitHub delays it by hours and pauses it after 60 days.
+# The Cloudflare Worker cron (every 30 min) dispatches this workflow instead and picks the feeds:
+# deals + drops every run, freebies + patches hourly.
+on:
+  workflow_dispatch:
+    inputs:
+      feeds:
+        description: "Feeds to poll (space separated: deals drops freebies patches). Empty = all."
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yoink-poll
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # No npm install: jobs use only Node built-ins and run TypeScript natively.
+      - name: Poll feeds
+        env:
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          WORKER_SYNC_SECRET: ${{ secrets.WORKER_SYNC_SECRET }}
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
+          DROPSALERTS_API_KEY: ${{ secrets.DROPSALERTS_API_KEY }}
+          FEEDS: ${{ inputs.feeds }} # env, not inline, so input can't inject into the shell
+        run: node jobs/run.ts $FEEDS

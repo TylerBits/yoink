@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yoink — Steam Deals, Twitch Drops &amp; Patches</title>
+  <meta name="description" content="Yoink is a free Discord app that pings your server when wishlisted Steam games hit historical lows on official stores, when Twitch drops go live for games you own, when 100%-off games appear, and when official patch notes drop.">
+  <meta name="theme-color" content="#0F1115">
+  <link rel="canonical" href="https://yoink.pages.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Yoink — Steam Deals, Twitch Drops & Patches">
+  <meta property="og:description" content="Historical-low deals from official stores, Twitch drops for games you own, free games and official patch notes, in Discord.">
+  <meta property="og:url" content="https://yoink.pages.dev/">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Yoink",
+    "alternateName": "Yoink — Steam Deals, Twitch Drops & Patches",
+    "applicationCategory": "CommunicationApplication",
+    "operatingSystem": "Discord",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Discord app for Steam wishlist historical-low deals from official stores (Fanatical, Humble, Green Man Gaming, GOG, Steam), Twitch drops for owned games, 100%-off free games and official Steam patch notes."
+  }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="logo" href="/">Yoink<span>.</span></a>
+      <nav aria-label="Main">
+        <a href="#preview-title">Preview</a>
+        <a href="#features">Features</a>
+        <a href="/privacy">Privacy</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Steam deals, Twitch drops &amp; patches. <em>Yoinked</em> into Discord.</h1>
+        <p>Yoink watches your Steam wishlist and library, then posts clean cards when a game hits a historical low on an official store, a Twitch drop goes live for a game you own, a game goes 100% off, or the developer ships a patch.</p>
+        <div class="cta">
+          <a class="btn primary" data-invite="guild" href="#">Add to Server</a>
+          <a class="btn" data-invite="user" href="#">Add to My Apps</a>
+        </div>
+      </section>
+
+      <div class="telemetry" aria-label="Live stats">
+        <div class="stat"><b data-stat="gamesTracked">–</b><span>Games tracked</span></div>
+        <div class="stat"><b data-stat="activeDrops">–</b><span>Active drops</span></div>
+        <div class="stat"><b data-stat="dealsSpotted">–</b><span>Deals spotted</span></div>
+        <div class="stat"><b data-stat="freebies">–</b><span>Free to keep now</span></div>
+      </div>
+
+      <section aria-labelledby="preview-title">
+        <h2 id="preview-title">Try a card. No login.</h2>
+        <p>These are the exact Components V2 payloads Yoink sends. Click the buttons.</p>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-card="deal">Historical low</button>
+          <button role="tab" data-card="drop">Twitch drop</button>
+          <button role="tab" data-card="patch">Patch notes</button>
+          <button role="tab" data-card="freebie">Free game</button>
+        </div>
+        <div class="chat" id="preview" aria-live="polite">
+          <div class="msg">
+            <div class="avatar" aria-hidden="true">Y</div>
+            <div class="v2"><div class="author">Yoink <small>APP</small></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" aria-labelledby="features-title">
+        <h2 id="features-title">What it does</h2>
+        <div class="features">
+          <div class="card"><h3><span class="dot" style="background:var(--emerald)"></span>Historical lows</h3><p>Official stores only (Steam, Fanatical, Humble, Green Man Gaming, GOG), in your region's currency. Never grey-market keyshops.</p></div>
+          <div class="card"><h3><span class="dot" style="background:var(--violet)"></span>Twitch drops</h3><p>Only for games in your Steam library, with every reward, watch time and end time.</p></div>
+          <div class="card"><h3><span class="dot" style="background:var(--emerald)"></span>Free to keep</h3><p>100%-off giveaways on Epic, Steam and GOG, kept apart from temporary free weekends.</p></div>
+          <div class="card"><h3><span class="dot" style="background:var(--amber)"></span>Official patches</h3><p>Developer patch notes from Steam only. No press spam. One forum post per update if you like.</p></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="commands-title">
+        <h2 id="commands-title">Commands</h2>
+        <p><code>/deal</code> <code>/drops</code> <code>/patch</code> work anywhere, including DMs, once you add Yoink to your apps. <code>/link-steam</code> <code>/track</code> <code>/untrack</code> <code>/unlink-steam</code> manage what Yoink watches. Server admins use <code>/setup</code> to pick channels. Yoink never DMs you unasked and never reads your messages.</p>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/affiliate-disclosure">Affiliate disclosure</a>
+      <p>Yoink is not affiliated with Valve, Twitch, Discord or any store. Some links are official affiliate links.</p>
+    </footer>
+  </div>
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

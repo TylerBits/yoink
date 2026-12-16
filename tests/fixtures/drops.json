@@ -1,0 +1,76 @@
+{
+ "games": [
+  {
+   "endAt": "2027-01-03T07:58:59.999Z",
+   "gameBoxArtURL": "https://static-cdn.jtvnw.net/ttv-boxart/263490_IGDB-120x160.jpg",
+   "gameDisplayName": "Rust",
+   "gameId": "263490",
+   "rewards": [
+    {
+     "accountLinkURL": "https://www.twitch.tv",
+     "allow": {
+      "isEnabled": false
+     },
+     "description": "Rust turns 13 in December! Come watch creators survive and receive 6 Rustmas 2026 Drops this winter!",
+     "detailsURL": "https://www.twitch.tv/drops/campaigns",
+     "endAt": "2027-01-03T07:58:59.999Z",
+     "eventBasedDrops": [],
+     "firstSeenAt": "2026-12-08T19:03:02.288Z",
+     "game": {
+      "displayName": "Rust",
+      "id": "263490",
+      "slug": "rust"
+     },
+     "id": "bd41149a-6005-4aeb-9f25-2026234a0493",
+     "imageURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/CAMPAIGN/78a9bbcc-3c66-4eba-a176-50b284a9deff.png",
+     "name": "Rustmas 2026",
+     "owner": {
+      "id": "d32de13d-937e-4196-8198-1a7f875f295a",
+      "name": "Twitch Gaming"
+     },
+     "startAt": "2026-12-09T19:00:00Z",
+     "status": "ACTIVE",
+     "timeBasedDrops": [
+      {
+       "benefitEdges": [
+        {
+         "benefit": {
+          "createdAt": "2026-12-01T12:10:01.256Z",
+          "distributionType": "BADGE",
+          "entitlementLimit": 1,
+          "game": {
+           "id": "263490",
+           "name": "Rust"
+          },
+          "id": "22519600-ed80-11f1-9220-0a58a9feac02",
+          "imageAssetURL": "https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/8a100e4a-41f3-4142-90fc-b4090139734d.png",
+          "isIosAvailable": false,
+          "name": "Rustmas 2026",
+          "ownerOrganization": {
+           "id": "d32de13d-937e-4196-8198-1a7f875f295a",
+           "name": "Twitch Gaming"
+          }
+         },
+         "entitlementLimit": 1
+        }
+       ],
+       "endAt": "2027-01-03T07:58:59.999Z",
+       "id": "3920064a-ed7f-11f1-9650-0a58a9feac02",
+       "name": "Rustmas 2026",
+       "preconditionDrops": null,
+       "repeat": null,
+       "requiredMinutesWatched": 0,
+       "requiredSubs": 1,
+       "startAt": "2026-12-09T19:00:00Z"
+      }
+     ],
+     "webUrl": "https://dropsalerts.com/drops/rust#campaign-bd41149a-6005-4aeb-9f25-2026234a0493",
+     "changedAt": "2026-12-09T19:00:01.675Z",
+     "version": 2,
+     "liveChannelsReadAt": "2026-12-14T21:36:28.932Z"
+    }
+   ],
+   "startAt": "2026-12-09T19:00:00.000Z"
+  }
+ ]
+}
