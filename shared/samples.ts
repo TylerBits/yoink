@@ -3,7 +3,9 @@ import { dealCard, dropCard, freebieCard, patchCard, privacyCard } from './cards
 import type { Message } from './components.ts';
 import type { Deal, Drop, Freebie, PatchNote } from './types.ts';
 
-const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString();
+// Fixed epoch, so `npm run build:web` writes the same web/samples.json every time (no git churn per deploy).
+const SAMPLE_NOW = Date.UTC(2026, 11, 17, 12); // ponytail: preview shows these as past dates after 2026-12; bump when it looks stale
+const inDays = (d: number) => new Date(SAMPLE_NOW + d * 86_400_000).toISOString();
 const REWARD = 'https://static-cdn.jtvnw.net/twitch-quests-assets/REWARD/8a100e4a-41f3-4142-90fc-b4090139734d.png';
 
 export const sampleDeal: Deal = {
@@ -46,7 +48,7 @@ export const samplePatch: PatchNote = {
   appId: 730,
   title: 'Release Notes for 12/16/2026',
   url: 'https://store.steampowered.com/news/app/730',
-  date: Math.floor(Date.now() / 1000) - 3600,
+  date: Math.floor(SAMPLE_NOW / 1000) - 3600,
   excerpt: '[MAPS] Fixed a boost spot on Mirage. [GAMEPLAY] Reduced the movement inaccuracy of the M4A1-S. [MISC] Various stability fixes.',
   body: '### MAPS\n- Fixed a boost spot on Mirage.\n\n### GAMEPLAY\n- Reduced the movement inaccuracy of the M4A1-S.\n\n### MISC\n- Various stability fixes.',
   images: [],

@@ -39,6 +39,18 @@ Game hub: create a guild per `docs/ARCHITECTURE.md` → *Hub guild requirements*
   - A `feeds=patches` poll queued **1** post (the hub only). The crossposted copy arrived as `Yoink #apex-legends [SERVER]`.
   - `/unfollow` removed the webhook (Channels Followed: 0) and set followers to 0.
 - **Components V2 crossposting: VERIFIED.** Headings, body, gallery images, link buttons and footer all survive Follow, so `HUB_USE_LEGACY_EMBEDS = "false"` stays.
+- **ITAD v3 live deals: VERIFIED.** In Yoink Test, `/deal Cyberpunk 2077` returned $17.99 at GOG (-70%, matches historical low). `/setup feed:deals channel:#general` worked, and `/track` was run for 3 games. A `feeds=deals` poll logged `deals: 3 apps × 1 regions, 1 at or near historical lows` with no ITAD 401/403 or schema errors, and the Cyberpunk alert card arrived in #general with the user ping.
+- V1.0 feed status:
+
+  | Feed | Status |
+  |---|---|
+  | deals | VERIFIED end to end (ITAD v3 → Queue → channel) |
+  | patches | VERIFIED end to end (Steam → hub → Follow crosspost) |
+  | drops | Polls cleanly on cron (`151 live campaigns, 15 for owned or top games`). Channel delivery not live-tested: no server subscribes yet. |
+  | freebies | Polls cleanly on cron (`5 keep-forever, 0 temporary`). Channel delivery not live-tested: no server subscribes yet. |
+
+- Test state left in Yoink Test: deals feed → #general, and TylerBits tracks Cyberpunk 2077 (1091500) so future deal polls have one real app. RDR2 and The Witcher 3 were untracked.
+- Housekeeping: `shared/samples.ts` uses a fixed `SAMPLE_NOW`, so `npm run build:web` no longer dirties `web/samples.json`. Workflows use `actions/checkout@v7` and `actions/setup-node@v7` (Node 24).
 - Manual leftover: the hub server has **no icon yet**. Upload Yoink's avatar in the hub's Server Settings; it is the sender branding on every followed post.
 
 ## Decisions to remember
